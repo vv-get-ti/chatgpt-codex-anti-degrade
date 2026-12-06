@@ -149,6 +149,7 @@ const pageHtml = `<!doctype html>
   <meta name="description" content="${escapeHtml(DESC)}">
   <meta name="keywords" content="${escapeHtml(KEYWORDS)}">
   <meta name="robots" content="index, follow">
+  <meta name="google-site-verification" content="WKU2rn_XbLd1C887OuHsQsOA-aqVJZAn5v47pzkHYd4">
   <link rel="canonical" href="${escapeHtml(SITE_URL + '/')}">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="zh_CN">
