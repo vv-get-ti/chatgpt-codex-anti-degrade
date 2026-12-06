@@ -1,0 +1,8 @@
+# ChatGPT / Codex 降智检测、限流恢复与代理修复笔记
+
+> 文档站：https://vv-get-ti.github.io/chatgpt-codex-anti-degrade/
+> GitHub：https://github.com/vv-get-ti/chatgpt-codex-anti-degrade
+
+## 页面索引
+- [ChatGPT / Codex 降智检测、限流恢复与多账号养号指南](https://vv-get-ti.github.io/chatgpt-codex-anti-degrade/)：实测整理 ChatGPT 桌面端与 OpenAI Codex 模型降智检测（鹈鹕测试、ModelTrace 指纹归因、叮咚鸡口令）、Selected model is at capacity 限流恢复、日常养号与指纹浏览器 + Cockpit Tools 多账号切换。
+- [ChatGPT 桌面端 / Codex 常见问题与解决办法：手机验证、重连 5 次、at capacity 限流、MCP 与插件用不了](https://vv-get-ti.github.io/chatgpt-codex-anti-degrade/codex-error-fixes.html)：整理一般用户在使用 ChatGPT 桌面端与 Codex 时最常遇到的 9 个具体问题及解决指引：登录提示需要验证手机号、总是显示 Selected model is at capacity、每次对话重连 5 次、MCP/浏览器插件用不了、无法加载工作空间设置、桌面端打不开、Windows 反复弹权限窗。

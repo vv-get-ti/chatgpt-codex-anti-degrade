@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://vv-get-ti.github.io/chatgpt-codex-anti-degrade/sitemap.xml
+# LLMs: https://vv-get-ti.github.io/chatgpt-codex-anti-degrade/llms.txt
