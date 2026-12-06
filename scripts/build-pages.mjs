@@ -54,7 +54,7 @@ const CALLOUTS = { NOTE: ['说明', 'note'], TIP: ['实用建议', 'tip'], IMPOR
 function renderMd(md) {
   const lines = md.replace(/\r\n/g, '\n').split('\n');
   const out = [], headings = [], used = new Set();
-  let i = 0;
+  let i = 0, pendingId = null;
   while (i < lines.length) {
     const line = lines[i];
     if (!line.trim()) { i++; continue; }
@@ -66,10 +66,12 @@ function renderMd(md) {
       out.push(`<pre class="code-block"><code>${escapeHtml(buf.join('\n'))}</code></pre>`);
       continue;
     }
+    const anchorOnly = line.trim().match(/^<a\s+id="([a-z0-9_-]+)"\s*><\/a>$/i);
+    if (anchorOnly) { pendingId = anchorOnly[1]; i++; continue; }
     if (/^---+\s*$/.test(line)) { out.push('<hr>'); i++; continue; }
     const hm = line.match(/^(#{1,4})\s+(.+)$/);
     if (hm) {
-      const lvl = hm[1].length, text = hm[2].trim(), id = slugify(text, used);
+      const lvl = hm[1].length, text = hm[2].trim(), id = pendingId || slugify(text, used); if (pendingId) { used.add(pendingId); pendingId = null; }
       const plain = text.replace(/`([^`]+)`/g, '$1').replace(/\*\*([^*]+)\*\*/g, '$1');
       if (lvl === 2) headings.push({ id, text: plain });
       out.push(`<h${lvl} id="${escapeHtml(id)}">${renderInline(text)}</h${lvl}>`);
@@ -110,7 +112,7 @@ function renderMd(md) {
     }
     if (/^!\[[^\]]*\]\([^)]+\)\s*$/.test(line.trim())) { out.push(renderInline(line.trim())); i++; continue; }
     const pl = [];
-    while (i < lines.length && lines[i].trim() && !/^(#{1,4}\s+|```|---+\s*$|>\s?|\s*[-*]\s+|\s*\d+\.\s+|!\[[^\]]*\]\([^)]+\)\s*$)/.test(lines[i])) {
+    while (i < lines.length && lines[i].trim() && !/^(#{1,4}\s+|```|---+\s*$|>\s?|\s*[-*]\s+|\s*\d+\.\s+|!\[[^\]]*\]\([^)]+\)\s*$|<a\s+id="[a-z0-9_-]+"\s*><\/a>\s*$)/i.test(lines[i])) {
       if (lines[i].includes('|') && i + 1 < lines.length && /^\s*\|?[\s:-]+\|[\s|:-]*$/.test(lines[i + 1])) break;
       pl.push(lines[i++].trim());
     }

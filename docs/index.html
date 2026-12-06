@@ -34,7 +34,11 @@
 <blockquote><p>感觉模型突然变笨、或者总是反复弹出 <code>Selected model is at capacity</code>？这份详细图文教程整理了 <strong>3 种实测降智检测方法（鹈鹕测试、ModelTrace 指纹归因、叮咚鸡口令）</strong>、<strong>限流与降智恢复办法</strong>、<strong>日常养号习惯</strong>，以及 <strong>指纹浏览器 + 住宅代理 + Cockpit Tools 多账号切换全流程</strong>。</p>
 <p><strong>如果你遇到的是登录要手机号验证、每次发消息重连 5 次、MCP/插件用不了等卡壳问题</strong>，直接看系列下一篇：<a href="https://github.com/vv-get-ti/chatgpt-codex-fixes" target="_blank" rel="noopener noreferrer">👉 9 个卡壳问题详细图文解决办法（chatgpt-codex-fixes）</a></p></blockquote>
 <hr>
-<h2 id="第1章风控降智与检测模型智商方法">🔍 第1章｜风控降智与检测模型智商方法</h2>
+<h2 id="top-toc">📑 快速指路（点击直达对应章节）</h2>
+<ul><li><a href="#ch1">🔍 第1章｜风控降智与检测模型智商方法（鹈鹕测试 / ModelTrace / 叮咚鸡口令）</a></li><li><a href="#ch2">⏸️ 第2章｜限流报错判断与恢复方法（Selected model is at capacity）</a></li><li><a href="#ch3">🛡️ 第3章｜日常养号（稳定使用单账号的环境与习惯）</a></li><li><a href="#ch4">🗂️ 第4章｜多账号养号管理与切换（指纹浏览器 + 住宅代理 + Cockpit Tools）</a></li><li><a href="#ch5">🔧 第5章｜常见问题速查</a></li></ul>
+<p><a href="#top-toc">↑ 回到快速指路</a></p>
+<hr>
+<h2 id="ch1">🔍 第1章｜风控降智与检测模型智商方法</h2>
 <h3 id="11-什么是账号风控降智">▶ 1.1 什么是账号风控降智</h3>
 <p>降智指的是 OpenAI 对异常账号触发了隐性风控：表面上没有封号（封号通常出现在多人共享账号、IP 频繁乱飘、用脏节点、中转反代或破限这类违规操作上），实际上悄悄把你当前使用的模型降了级。</p>
 <p>举个例子：你在桌面端明明选的是 <strong>GPT-6.2 Astra</strong>，后台实际回答你的却换成了 <strong>GPT-6 Luna</strong>（也可能是更糟糕的模型）。用起来能明显感觉到回答质量变低，直接导致模型在你项目/论文上拉屎。</p>
@@ -61,8 +65,9 @@
 <h3 id="14-方法三口令测试野路子">▶ 1.4 方法三：口令测试（野路子）</h3>
 <p>切到 <strong><code>GPT-6.2 Sol</code></strong> 发一句「<code>叮咚鸡</code>」，如果后台模型和你选择的模型一致，GPT-6.2 Sol 会接你的梗，回你「大狗叫」：</p>
 <figure class="doc-figure"><img src="./images/anti-degrade/07-dingdongji-test.png" alt="GPT-6.2 Sol 回复叮咚鸡大狗叫" loading="lazy"><figcaption>GPT-6.2 Sol 回复叮咚鸡大狗叫</figcaption></figure>
+<p><a href="#top-toc">↑ 回到快速指路</a></p>
 <hr>
-<h2 id="第2章限流报错判断与恢复方法">⏸️ 第2章｜限流报错判断与恢复方法</h2>
+<h2 id="ch2">⏸️ 第2章｜限流报错判断与恢复方法</h2>
 <p>还有一种很恶心的风控是<strong>限流</strong>，典型表现是频繁重连 5 次，弹出 &quot;Selected model is at capacity. Please try a different model.&quot;：</p>
 <figure class="doc-figure"><img src="./images/anti-degrade/08-capacity-rate-limit.png" alt="Codex 频繁弹出 Selected model is at capacity 限流提示" loading="lazy"><figcaption>Codex 频繁弹出 Selected model is at capacity 限流提示</figcaption></figure>
 <ul><li><strong>怎么区分正常负载和账号限流</strong>：偶尔弹一两次，确实可能是官方服务器负载较高；连续频繁弹出就是账号被限流了。限流一般会伴随降智，遇到这种情况可以做个鹈鹕测试或指纹测试，确认有没有降智。</li><li><strong>限流、降智的解决办法</strong>：目前没有立刻解除的办法，最有效的方式是<strong>停用静置 3–5 天</strong>（风控重的话可能需要更长时间）。静置前清理一下账号的登录会话（Session）恢复效果通常会更好——不过<strong>如果这个号之前用一次性接码做过手机验证，建议先看下面第 3 步的风险提醒再决定是否登出</strong>。</li></ul>
@@ -74,16 +79,18 @@
 <p><strong>第3步</strong> 点击「全部登出」，然后停用静置 3–5 天等待恢复</p>
 <figure class="doc-figure"><img src="./images/anti-degrade/23-logout-step3.png" alt="在活动会话页面点击全部登出清理所有设备会话" loading="lazy"><figcaption>在活动会话页面点击全部登出清理所有设备会话</figcaption></figure>
 <div class="callout callout-warning"><div class="callout-title">「全部登出」前的风险提醒</div><div class="callout-body"><p>如果你这个账号<strong>之前登录时弹过手机号验证</strong>，且当时用的是<strong>一次性接码</strong>（现在已经收不到原号码短信），点「全部登出」后下次重新登录<strong>万一触发二次验证，这个号可能就登不上了</strong>。 因此请按自己账号情况斟酌是否做这一步——如果担心二验收不到码，可以直接跳过「全部登出」，只停用静置 3–5 天等自动恢复。</p></div></div>
+<p><a href="#top-toc">↑ 回到快速指路</a></p>
 <hr>
-<h2 id="第3章日常养号">🛡️ 第3章｜日常养号</h2>
+<h2 id="ch3">🛡️ 第3章｜日常养号</h2>
 <p>长期稳定使用一个账号，注意以下几点：</p>
 <h3 id="31-账号使用习惯">▶ 3.1 账号使用习惯</h3>
 <p>经过测试和使用经验，风控主要和你的 GPT 账号、使用的 IP 以及使用方式有关：</p>
 <ul><li><strong>不要多人共享账号</strong>：尽量自己一个人使用，别多人共享，也别拿去做中转反代。如果还没有自己的独立号，可以参考 <a href="https://github.com/vv-get-ti/chatgpt-plus-guide" target="_blank" rel="noopener noreferrer">ChatGPT 注册与 Plus 开通教程</a> 自己注册一个，新号在网页版日常聊 1–2 周后再去开订阅会稳很多。</li><li><strong>多设备登录保持地区一致</strong>：可以多设备登录，尽量保持同一个节点或同一地区出口，最好不要电脑挂美国、手机挂日本导致地区不同。</li></ul>
 <h3 id="32-节点与-ip-要求">▶ 3.2 节点与 IP 要求</h3>
 <ul><li><strong>固定干净且延迟低的节点</strong>：选纯净度还可以、延迟低的节点，往后这个账号一直固定用这个节点，别频繁变动 IP，尽量避开万人蹬的机场节点。</li><li><strong>有条件可以自建 VPS 节点</strong>：买台 VPS 搭建一个独享节点，能有效降低账号风控风险，就是成本会高一点。</li><li><strong>使用 <a href="https://ippure.com" target="_blank" rel="noopener noreferrer">ippure.com</a> 检测 IP 纯净度</strong>：开着梯子打开该网站检测风险值，风险越低越好。不过我自己测试下来的感受是：<strong>节点长期稳定、IP 干净更重要</strong>——哪怕是机房 IP 也没关系，只要没有特别多人混用（自己独享，或者两三个人一起用都没问题）。</li></ul>
+<p><a href="#top-toc">↑ 回到快速指路</a></p>
 <hr>
-<h2 id="第4章多账号养号管理与切换">🗂️ 第4章｜多账号养号管理与切换</h2>
+<h2 id="ch4">🗂️ 第4章｜多账号养号管理与切换</h2>
 <p>如果你平时不常打开网页版、主要用 <strong>Codex / ChatGPT 桌面端</strong>，或者需要多账号养号管理与轮换，可以参考我自己一直在用的这套方案：<strong>指纹浏览器 + 静态/粘性动态代理 + Cockpit Tools</strong>。</p>
 <h3 id="41-指纹浏览器-代理隔离养号">▶ 4.1 指纹浏览器 + 代理隔离养号</h3>
 <p>多账号养号把每个号放在独立的浏览器窗口里挂着，平时不用频繁打开网页。</p>
@@ -124,9 +131,11 @@
 <p>回到 Cockpit Tools 就能看到账号信息和剩余额度。需要换号时，点击卡片底部的「切换」按钮就能换账号登录：</p>
 <figure class="doc-figure"><img src="./images/anti-degrade/20-cockpit-switch.png" alt="在 Cockpit Tools 点击切换按钮换号" loading="lazy"><figcaption>在 Cockpit Tools 点击切换按钮换号</figcaption></figure>
 <p>比如你有 2 个 Plus 账号，一个 5 小时额度到期了，点切换就能换另一个接着用（如果不想维护多个号，也可以去 <a href="https://weilingai.xyz/#plans" target="_blank" rel="noopener noreferrer">首页</a> 看看加购 <a href="https://weilingai.xyz/codex-credits" target="_blank" rel="noopener noreferrer">Codex 额度点数</a> 或升级 <a href="https://weilingai.xyz/chatgpt-pro" target="_blank" rel="noopener noreferrer">Pro 套餐</a>）。另外，Cockpit Tools 面板右上角还自带了一个<strong>「账号测智」</strong>功能（第 1 章的鹈鹕对比图就是它跑出来的），平时怀疑账号降智可以直接点一下测试。</p>
+<p><a href="#top-toc">↑ 回到快速指路</a></p>
 <hr>
-<h2 id="第5章常见问题速查">🔧 第5章｜常见问题速查</h2>
+<h2 id="ch5">🔧 第5章｜常见问题速查</h2>
 <div class="table-wrap"><table><thead><tr><th>遇到的情况</th><th>处理办法</th></tr></thead><tbody><tr><td>感觉所选的模型降智、回答质量下降</td><td>按第 1 章做鹈鹕测试或 <a href="https://xqy2006.github.io/ModelTrace/" target="_blank" rel="noopener noreferrer">ModelTrace 指纹测试</a>，核对后台实际模型是否和所选模型一致</td></tr><tr><td>频繁重连并弹 <code>Selected model is at capacity</code></td><td>偶尔弹一两次可能是服务器负载高；连续频繁弹出就是限流，建议先在网页版「活动会话」点「全部登出」清理 Session 再停用静置 3–5 天（如曾用一次性接码过手机验证，担心二次验证可跳过登出直接静置）</td></tr><tr><td>机房 IP 节点能不能用来养号？</td><td>可以。节点长期稳定、IP 干净更重要，只要没有特别多人混用，机房 IP 也能稳用</td></tr><tr><td>免费号接入 Cockpit Tools 弹手机号验证</td><td>免费号登 Codex 基本必弹验证；等订阅 Plus / Pro 会员后再走 OAuth 授权，大概率不会弹</td></tr><tr><td>Plus 账号 5 小时额度用完怎么接着用？</td><td>可备 2 个 <a href="https://weilingai.xyz/chatgpt-plus" target="_blank" rel="noopener noreferrer">Plus 账号</a> 用 Cockpit 切换，也可以加购 12 个月有效的 <a href="https://weilingai.xyz/codex-credits" target="_blank" rel="noopener noreferrer">Codex 点数</a> 或升 <a href="https://weilingai.xyz/chatgpt-pro" target="_blank" rel="noopener noreferrer">Pro</a></td></tr></tbody></table></div>
+<p><a href="#top-toc">↑ 回到快速指路</a></p>
 <hr>
 <div class="callout callout-tip"><div class="callout-title">交流与反馈</div><div class="callout-body"><p>如果遇到新的风控形态，或想进群领不定期优惠券、开通会员前找客服免费核对账号状态，欢迎进交流群：QQ 群 <code>868912164</code>（<a href="https://qm.qq.com/q/3YI3ngZlgA" target="_blank" rel="noopener noreferrer">一键加群</a>）｜官网指南：<a href="https://weilingai.xyz/guides" target="_blank" rel="noopener noreferrer">https://weilingai.xyz/guides</a></p></div></div>
 <hr>
@@ -134,7 +143,7 @@
 <ul><li>📘 <strong>新手入门</strong>：<a href="https://github.com/vv-get-ti/chatgpt-plus-guide" target="_blank" rel="noopener noreferrer">从 0 开始手把手教你注册 ChatGPT 与开通 Plus / Pro 会员（支持微信/支付宝）</a></li><li>🛡️ <strong>防降智养号</strong>：<a href="https://github.com/vv-get-ti/chatgpt-codex-anti-degrade" target="_blank" rel="noopener noreferrer">ChatGPT / Codex 被暗中降智、频繁限流？降智检测与解决方法、养号与多账号切换教程</a></li><li>🔧 <strong>卡壳问题解决</strong>：<a href="https://github.com/vv-get-ti/chatgpt-codex-fixes" target="_blank" rel="noopener noreferrer">Codex / ChatGPT 桌面端重连 5 次、提示 at capacity、要验证手机号、插件用不了等 9 个问题解决办法</a></li><li>🌐 <strong>官网指南与实时报价</strong>：<a href="https://weilingai.xyz/" target="_blank" rel="noopener noreferrer">蔚灵 AI 官网</a> ｜ <a href="https://weilingai.xyz/chatgpt-plus" target="_blank" rel="noopener noreferrer">Plus 实时价</a> ｜ <a href="https://weilingai.xyz/chatgpt-pro" target="_blank" rel="noopener noreferrer">Pro 实时价</a> ｜ <a href="https://weilingai.xyz/codex-credits" target="_blank" rel="noopener noreferrer">Codex 点数</a></li></ul></article>
     <aside class="doc-toc" aria-label="本页目录">
       <div class="doc-toc-title">本页目录</div>
-      <nav><a href="#第1章风控降智与检测模型智商方法">🔍 第1章｜风控降智与检测模型智商方法</a><a href="#第2章限流报错判断与恢复方法">⏸️ 第2章｜限流报错判断与恢复方法</a><a href="#第3章日常养号">🛡️ 第3章｜日常养号</a><a href="#第4章多账号养号管理与切换">🗂️ 第4章｜多账号养号管理与切换</a><a href="#第5章常见问题速查">🔧 第5章｜常见问题速查</a><a href="#chatgpt-codex-系列详细图文教程">📚 ChatGPT &amp; Codex 系列详细图文教程</a></nav>
+      <nav><a href="#top-toc">📑 快速指路（点击直达对应章节）</a><a href="#ch1">🔍 第1章｜风控降智与检测模型智商方法</a><a href="#ch2">⏸️ 第2章｜限流报错判断与恢复方法</a><a href="#ch3">🛡️ 第3章｜日常养号</a><a href="#ch4">🗂️ 第4章｜多账号养号管理与切换</a><a href="#ch5">🔧 第5章｜常见问题速查</a><a href="#chatgpt-codex-系列详细图文教程">📚 ChatGPT &amp; Codex 系列详细图文教程</a></nav>
     </aside>
   </main>
   <footer class="site-footer">
