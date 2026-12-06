@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -13,30 +13,13 @@ const getArg = (name, fallback) => {
   return idx >= 0 && args[idx + 1] ? args[idx + 1] : fallback;
 };
 
-const SITE_URL = getArg('--site-url', 'https://YOUR_GITHUB_USERNAME.github.io/chatgpt-codex-anti-degrade').replace(/\/+$/, '');
-const REPO_URL = getArg('--repo-url', 'https://github.com/YOUR_GITHUB_USERNAME/chatgpt-codex-anti-degrade').replace(/\/+$/, '');
+const SITE_URL = getArg('--site-url', 'https://vv-get-ti.github.io/chatgpt-codex-anti-degrade').replace(/\/+$/, '');
+const REPO_URL = getArg('--repo-url', 'https://github.com/vv-get-ti/chatgpt-codex-anti-degrade').replace(/\/+$/, '');
 const TODAY = new Date().toISOString().slice(0, 10);
 
-const PAGES = [
-  {
-    src: 'README.md',
-    out: 'index.html',
-    navLabel: '降智检测与多号养号',
-    title: 'ChatGPT / Codex 降智检测、限流恢复与多账号养号指南',
-    description: '实测整理 ChatGPT 桌面端与 OpenAI Codex 模型降智检测（鹈鹕测试、ModelTrace 指纹归因、叮咚鸡口令）、Selected model is at capacity 限流恢复、日常养号与指纹浏览器 + Cockpit Tools 多账号切换。',
-    keywords: 'ChatGPT 降智检测, 鹈鹕骑自行车测试, ModelTrace 指纹归因, Selected model is at capacity 限流, Codex 多账号切换, Cockpit Tools, 比特浏览器养号',
-    isHome: true,
-  },
-  {
-    src: 'codex-error-fixes.md',
-    out: 'codex-error-fixes.html',
-    navLabel: '常见问题与解决办法',
-    title: 'ChatGPT 桌面端 / Codex 常见问题与解决办法：手机验证、重连 5 次、at capacity 限流、MCP 与插件用不了',
-    description: '整理一般用户在使用 ChatGPT 桌面端与 Codex 时最常遇到的 9 个具体问题及解决指引：登录提示需要验证手机号、总是显示 Selected model is at capacity、每次对话重连 5 次、MCP/浏览器插件用不了、无法加载工作空间设置、桌面端打不开、Windows 反复弹权限窗。',
-    keywords: 'Codex 手机号验证, Phone number required, Selected model is at capacity, 正在重新连接 5/5, Reconnecting 5/5, nodeRepl.fetch request failed, The browser access host is unavailable, 无法加载工作空间设置, Something went wrong, Codex UAC',
-    extractFaq: true,
-  },
-];
+const TITLE = 'ChatGPT / Codex 被暗中降智、频繁限流？降智检测与解决方法、养号与多账号切换详细图文教程';
+const DESC = '详细图文教程：实测整理 ChatGPT / Codex 账号风控降智的 3 种检测方法（鹈鹕测试、ModelTrace 指纹归因、叮咚鸡口令）、Selected model is at capacity 限流恢复办法、日常养号环境，以及指纹浏览器 + Cockpit Tools 多账号切换全流程。';
+const KEYWORDS = 'ChatGPT 暗中降智, Codex 降智检测, 鹈鹕骑自行车测试, ModelTrace 指纹归因, Selected model is at capacity 限流恢复, ChatGPT 养号教程, Codex 多账号切换, Cockpit Tools';
 
 const escapeHtml = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const slugify = (text, used) => {
@@ -46,17 +29,6 @@ const slugify = (text, used) => {
   used.add(slug);
   return slug;
 };
-
-function rewriteLink(url) {
-  if (/^\.\/README\.md$/i.test(url)) return './index.html';
-  if (/^\.\/codex-error-fixes\.md(#.*)?$/i.test(url)) {
-    return url.replace(/\.md/i, '.html');
-  }
-  if (/^\.\/templates\//i.test(url)) {
-    return `${REPO_URL}/blob/main/${url.replace(/^\.\//, '')}`;
-  }
-  return url;
-}
 
 function renderInline(raw) {
   const slots = [];
@@ -68,7 +40,7 @@ function renderInline(raw) {
   s = escapeHtml(s);
   s = s.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, src) => `<figure class="doc-figure"><img src="${escapeHtml(src.trim())}" alt="${alt}" loading="lazy"><figcaption>${alt}</figcaption></figure>`);
   s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, text, href) => {
-    const u = rewriteLink(href.trim());
+    const u = href.trim();
     const ext = /^https?:\/\//i.test(u) ? ' target="_blank" rel="noopener noreferrer"' : '';
     return `<a href="${escapeHtml(u)}"${ext}>${text}</a>`;
   });
@@ -81,7 +53,7 @@ const CALLOUTS = { NOTE: ['说明', 'note'], TIP: ['实用建议', 'tip'], IMPOR
 
 function renderMd(md) {
   const lines = md.replace(/\r\n/g, '\n').split('\n');
-  const out = [], headings = [], faqs = [], used = new Set();
+  const out = [], headings = [], used = new Set();
   let i = 0;
   while (i < lines.length) {
     const line = lines[i];
@@ -98,8 +70,8 @@ function renderMd(md) {
     const hm = line.match(/^(#{1,4})\s+(.+)$/);
     if (hm) {
       const lvl = hm[1].length, text = hm[2].trim(), id = slugify(text, used);
-      const plainText = text.replace(/`([^`]+)`/g, '$1').replace(/\*\*([^*]+)\*\*/g, '$1');
-      if (lvl === 2) headings.push({ id, text: plainText });
+      const plain = text.replace(/`([^`]+)`/g, '$1').replace(/\*\*([^*]+)\*\*/g, '$1');
+      if (lvl === 2) headings.push({ id, text: plain });
       out.push(`<h${lvl} id="${escapeHtml(id)}">${renderInline(text)}</h${lvl}>`);
       i++; continue;
     }
@@ -133,8 +105,7 @@ function renderMd(md) {
       const startNum = Number((line.match(/^\s*(\d+)\.\s+/) || [])[1] || 1);
       const items = [];
       while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) items.push(lines[i++].replace(/^\s*\d+\.\s+/, ''));
-      const startAttr = startNum > 1 ? ` start="${startNum}"` : '';
-      out.push(`<ol${startAttr}>${items.map(x => `<li>${renderInline(x)}</li>`).join('')}</ol>`);
+      out.push(`<ol${startNum > 1 ? ` start="${startNum}"` : ''}>${items.map(x => `<li>${renderInline(x)}</li>`).join('')}</ol>`);
       continue;
     }
     if (/^!\[[^\]]*\]\([^)]+\)\s*$/.test(line.trim())) { out.push(renderInline(line.trim())); i++; continue; }
@@ -145,60 +116,43 @@ function renderMd(md) {
     }
     if (pl.length) out.push(`<p>${renderInline(pl.join(' '))}</p>`); else i++;
   }
-
-  // Extract all problem H2 headings (excluding overview/table sections) for FAQPage JSON-LD
-  const qRegex = /^##\s+([^\n]+)\r?\n+([\s\S]*?)(?=\r?\n##\s+|$)/gm;
-  let m;
-  while ((m = qRegex.exec(md)) !== null) {
-    const q = m[1].replace(/`([^`]+)`/g, '$1').replace(/\*\*([^*]+)\*\*/g, '$1').trim();
-    if (/先对照|速查|总览|目录/.test(q)) continue;
-    const a = m[2].replace(/```[\s\S]*?```/g, ' ').replace(/!\[[^\]]*\]\([^)]+\)/g, ' ').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[#>*`|_-]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 320);
-    if (q && a) faqs.push({ q, a });
-  }
-  return { html: out.join('\n'), headings, faqs };
+  return { html: out.join('\n'), headings };
 }
 
 mkdirSync(DOCS_DIR, { recursive: true });
+const raw = readFileSync(join(ROOT, 'README.md'), 'utf8');
+const { html, headings } = renderMd(raw);
 
-for (const p of PAGES) {
-  const raw = readFileSync(join(ROOT, p.src), 'utf8');
-  const { html, headings, faqs } = renderMd(raw);
-  const canonical = p.isHome ? `${SITE_URL}/` : `${SITE_URL}/${p.out}`;
-  const graph = [
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [
     {
       '@type': 'TechArticle',
-      headline: p.title,
-      description: p.description,
+      headline: TITLE,
+      description: DESC,
       inLanguage: 'zh-CN',
       dateModified: TODAY,
-      mainEntityOfPage: canonical,
+      mainEntityOfPage: SITE_URL + '/',
       author: { '@type': 'Organization', name: '蔚灵 AI', url: 'https://weilingai.xyz/' },
     },
-  ];
-  if (p.extractFaq && faqs.length >= 2) {
-    graph.push({
-      '@type': 'FAQPage',
-      mainEntity: faqs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
-    });
-  }
-  const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
-  const nav = PAGES.map(item => `<a href="./${item.out}"${item.out === p.out ? ' aria-current="page"' : ''}>${escapeHtml(item.navLabel)}</a>`).join('');
+  ],
+}).replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
 
-  const pageHtml = `<!doctype html>
+const pageHtml = `<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${escapeHtml(p.title)}</title>
-  <meta name="description" content="${escapeHtml(p.description)}">
-  <meta name="keywords" content="${escapeHtml(p.keywords)}">
+  <title>${escapeHtml(TITLE)}</title>
+  <meta name="description" content="${escapeHtml(DESC)}">
+  <meta name="keywords" content="${escapeHtml(KEYWORDS)}">
   <meta name="robots" content="index, follow">
-  <link rel="canonical" href="${escapeHtml(canonical)}">
+  <link rel="canonical" href="${escapeHtml(SITE_URL + '/')}">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="zh_CN">
-  <meta property="og:title" content="${escapeHtml(p.title)}">
-  <meta property="og:description" content="${escapeHtml(p.description)}">
-  <meta property="og:url" content="${escapeHtml(canonical)}">
+  <meta property="og:title" content="${escapeHtml(TITLE)}">
+  <meta property="og:description" content="${escapeHtml(DESC)}">
+  <meta property="og:url" content="${escapeHtml(SITE_URL + '/')}">
   <link rel="alternate" type="text/markdown" href="./llms.txt">
   <link rel="stylesheet" href="./style.css">
   <script type="application/ld+json">${jsonLd}</script>
@@ -206,9 +160,11 @@ for (const p of PAGES) {
 <body>
   <header class="site-header">
     <div class="wrap header-bar">
-      <a class="brand" href="./index.html">ChatGPT / Codex 养号与问题解决指南</a>
+      <a class="brand" href="./index.html">ChatGPT / Codex 防降智与养号教程</a>
       <nav class="site-nav" aria-label="导航">
-        ${nav}
+        <a href="https://vv-get-ti.github.io/chatgpt-plus-guide/">注册与开通</a>
+        <a href="./index.html" aria-current="page">防降智与养号</a>
+        <a href="https://vv-get-ti.github.io/chatgpt-codex-fixes/">9 个卡壳问题</a>
         <a href="${escapeHtml(REPO_URL)}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       </nav>
     </div>
@@ -222,9 +178,9 @@ for (const p of PAGES) {
   </main>
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <div>ChatGPT / Codex 实测技术笔记 · <a href="${escapeHtml(REPO_URL)}" target="_blank" rel="noopener noreferrer">GitHub 仓库</a></div>
+      <div>ChatGPT / Codex 详细图文教程 · <a href="${escapeHtml(REPO_URL)}" target="_blank" rel="noopener noreferrer">GitHub 仓库</a></div>
       <div class="footer-links">
-        <a href="https://weilingai.xyz/guides" target="_blank" rel="noopener noreferrer">官网指南</a>
+        <a href="https://weilingai.xyz/guides" target="_blank" rel="noopener noreferrer">蔚灵 AI 官网指南</a>
         <a href="https://qm.qq.com/q/3YI3ngZlgA" target="_blank" rel="noopener noreferrer">交流群 QQ 868912164</a>
       </div>
     </div>
@@ -232,12 +188,10 @@ for (const p of PAGES) {
 </body>
 </html>
 `;
-  writeFileSync(join(DOCS_DIR, p.out), pageHtml, 'utf8');
-  console.log(`Repo 2 built: docs/${p.out} (headings=${headings.length}, faqs=${faqs.length})`);
-}
 
+writeFileSync(join(DOCS_DIR, 'index.html'), pageHtml, 'utf8');
 writeFileSync(join(DOCS_DIR, '.nojekyll'), '', 'utf8');
 writeFileSync(join(DOCS_DIR, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n# LLMs: ${SITE_URL}/llms.txt\n`, 'utf8');
-const urls = PAGES.map(p => `  <url>\n    <loc>${escapeHtml(p.isHome ? SITE_URL + '/' : SITE_URL + '/' + p.out)}</loc>\n    <lastmod>${TODAY}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>${p.isHome ? '1.0' : '0.9'}</priority>\n  </url>`).join('\n');
-writeFileSync(join(DOCS_DIR, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`, 'utf8');
-writeFileSync(join(DOCS_DIR, 'llms.txt'), `# ChatGPT / Codex 降智检测、限流恢复与代理修复笔记\n\n> 文档站：${SITE_URL}/\n> GitHub：${REPO_URL}\n\n## 页面索引\n${PAGES.map(p => `- [${p.title}](${p.isHome ? SITE_URL + '/' : SITE_URL + '/' + p.out})：${p.description}`).join('\n')}\n`, 'utf8');
+writeFileSync(join(DOCS_DIR, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <loc>${escapeHtml(SITE_URL + '/')}</loc>\n    <lastmod>${TODAY}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>1.0</priority>\n  </url>\n</urlset>\n`, 'utf8');
+writeFileSync(join(DOCS_DIR, 'llms.txt'), `# ${TITLE}\n\n> 文档页：${SITE_URL}/\n> GitHub：${REPO_URL}\n> 同系列指南：https://vv-get-ti.github.io/chatgpt-plus-guide/ | https://vv-get-ti.github.io/chatgpt-codex-fixes/\n> 官网与实时报价：https://weilingai.xyz/\n`, 'utf8');
+console.log(`Repo 2 built: docs/index.html (headings=${headings.length})`);

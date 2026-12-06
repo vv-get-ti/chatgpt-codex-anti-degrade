@@ -1,11 +1,8 @@
-# ChatGPT / Codex 降智检测、限流恢复与养号指南（附常见使用问题解决）
+# ChatGPT / Codex 被暗中降智、频繁限流？降智检测与解决方法、养号与多账号切换详细图文教程
 
-> 实测整理 **ChatGPT 桌面端 & OpenAI Codex** 的模型降智检测（鹈鹕测试、ModelTrace 指纹归因、叮咚鸡口令）、`Selected model is at capacity` 限流恢复、日常养号与指纹浏览器 + Cockpit Tools 多账号切换流程。
+> 感觉模型突然变笨、或者总是反复弹出 `Selected model is at capacity`？这份详细图文教程整理了 **3 种实测降智检测方法（鹈鹕测试、ModelTrace 指纹归因、叮咚鸡口令）**、**限流与降智恢复办法**、**日常养号习惯**，以及 **指纹浏览器 + 住宅代理 + Cockpit Tools 多账号切换全流程**。
 >
-> **遇到具体使用问题？先看配套的「问题表现 → 原因 → 解决办法」指南：**
-> - 🔧 [**9 个高频具体问题与解决办法（登录要手机号验证 / 反复提示 at capacity / 每次对话重连 5 次 / MCP 和浏览器插件用不了 / 无法加载工作空间设置 / 桌面端白屏转圈 / Windows 反复弹权限窗）**](./codex-error-fixes.md)
-> - 📄 [**可直接复制的 `config.toml` 配置模板**](./templates/config.toml)（解决重连 5 次、Windows 权限弹窗、MCP 代理）
-> - 💬 [**测智与一键让 Codex 自己修复的提示词合集**](./templates/prompts.md)
+> **如果你遇到的是登录要手机号验证、每次发消息重连 5 次、MCP/插件用不了等卡壳问题**，直接看系列下一篇：[👉 9 个卡壳问题详细图文解决办法（chatgpt-codex-fixes）](https://github.com/vv-get-ti/chatgpt-codex-fixes)
 
 ---
 
@@ -104,7 +101,7 @@
 
 经过测试和使用经验，风控主要和你的 GPT 账号、使用的 IP 以及使用方式有关：
 
-- **不要多人共享账号**：尽量自己一个人使用，别多人共享，也别拿去做中转反代。如果还没有自己的独立号，可以参考 [ChatGPT 注册与 Plus 开通教程](https://weilingai.xyz/guides/chatgpt-register-plus) 自己注册一个，新号在网页版日常聊 1–2 周后再去开订阅会稳很多。
+- **不要多人共享账号**：尽量自己一个人使用，别多人共享，也别拿去做中转反代。如果还没有自己的独立号，可以参考 [ChatGPT 注册与 Plus 开通教程](https://github.com/vv-get-ti/chatgpt-plus-guide) 自己注册一个，新号在网页版日常聊 1–2 周后再去开订阅会稳很多。
 - **多设备登录保持地区一致**：可以多设备登录，尽量保持同一个节点或同一地区出口，最好不要电脑挂美国、手机挂日本导致地区不同。
 
 ### ▶ 3.2 节点与 IP 要求
@@ -214,4 +211,13 @@
 ---
 
 > [!TIP] 交流与反馈
-> 如果遇到新的风控形态、报错或想领群内不定期优惠券、下单前免费核对账号状态，欢迎进交流群：QQ 群 `868912164`（[一键加群](https://qm.qq.com/q/3YI3ngZlgA)）｜官网指南：[https://weilingai.xyz/guides](https://weilingai.xyz/guides)
+> 如果遇到新的风控形态，或想进群领不定期优惠券、开通会员前找客服免费核对账号状态，欢迎进交流群：QQ 群 `868912164`（[一键加群](https://qm.qq.com/q/3YI3ngZlgA)）｜官网指南：[https://weilingai.xyz/guides](https://weilingai.xyz/guides)
+
+---
+
+## 📚 ChatGPT & Codex 系列详细图文教程
+
+- 📘 **新手入门**：[从 0 开始手把手教你注册 ChatGPT 与开通 Plus / Pro 会员（支持微信/支付宝）](https://github.com/vv-get-ti/chatgpt-plus-guide)
+- 🛡️ **防降智养号**：[ChatGPT / Codex 被暗中降智、频繁限流？降智检测与解决方法、养号与多账号切换教程](https://github.com/vv-get-ti/chatgpt-codex-anti-degrade)
+- 🔧 **卡壳问题解决**：[Codex / ChatGPT 桌面端重连 5 次、提示 at capacity、要验证手机号、插件用不了等 9 个问题解决办法](https://github.com/vv-get-ti/chatgpt-codex-fixes)
+- 🌐 **官网指南与实时报价**：[蔚灵 AI 官网](https://weilingai.xyz/) ｜ [Plus 实时价](https://weilingai.xyz/chatgpt-plus) ｜ [Pro 实时价](https://weilingai.xyz/chatgpt-pro) ｜ [Codex 点数](https://weilingai.xyz/codex-credits)
